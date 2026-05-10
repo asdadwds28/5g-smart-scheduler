@@ -1,0 +1,64 @@
+# eMBB (Enhanced Mobile Broadband) Network Slice
+# Sử dụng cho: Video streaming 4K, download tốc độ cao
+# Yêu cầu: Băng thông cao, latency vừa phải
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: embb-slice-config
+  namespace: free5gc
+  labels:
+    app: free5gc
+    slice-type: embb
+    sst: "1"
+data:
+  slice-config.yaml: |
+    sliceType: eMBB
+    sst: 1
+    sd: "010203"
+    qos:
+      maxLatency: 20ms
+      minThroughput: 100Mbps
+      maxThroughput: 1Gbps
+      reliability: 99.9%
+    resources:
+      requiredNFs:
+        - name: UPF
+          cpu: 4000m
+          memory: 4096Mi
+          bandwidth: 1000Mbps
+        - name: SMF
+          cpu: 1000m
+          memory: 1024Mi
+        - name: AMF
+          cpu: 500m
+          memory: 512Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: embb-upf
+  namespace: free5gc
+  labels:
+    slice-type: embb
+    nf-type: upf
+  annotations:
+    scheduler.5g-smart/slice-type: "eMBB"
+    scheduler.5g-smart/priority: "2"
+    scheduler.5g-smart/max-latency: "20"
+    scheduler.5g-smart/min-bandwidth: "1000"
+spec:
+  schedulerName: smart-5g-scheduler  # Sử dụng custom scheduler
+  containers:
+    - name: upf
+      image: free5gc/upf:v3.4.1
+      resources:
+        requests:
+          cpu: "1000m"
+          memory: "1024Mi"
+        limits:
+          cpu: "4000m"
+          memory: "4096Mi"
+      ports:
+        - containerPort: 2152
+          protocol: UDP
+          name: gtpu

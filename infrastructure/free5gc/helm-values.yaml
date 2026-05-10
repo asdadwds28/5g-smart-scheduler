@@ -1,0 +1,95 @@
+# Free5GC Helm Values cho 5G Smart Scheduler
+# Customized for development/demo environment
+
+global:
+  name: free5gc
+  
+# === AMF (Access and Mobility Management Function) ===
+amf:
+  enabled: true
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2048Mi"
+  config:
+    amfName: "AMF"
+    ngapIpList:
+      - "0.0.0.0"
+
+# === SMF (Session Management Function) ===
+smf:
+  enabled: true
+  resources:
+    requests:
+      cpu: "300m"
+      memory: "256Mi"
+    limits:
+      cpu: "1500m"
+      memory: "1024Mi"
+
+# === UPF (User Plane Function) ===
+upf:
+  enabled: true
+  resources:
+    requests:
+      cpu: "1000m"
+      memory: "1024Mi"
+    limits:
+      cpu: "4000m"
+      memory: "4096Mi"
+
+# === NRF (Network Repository Function) ===
+nrf:
+  enabled: true
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+
+# === UDM (Unified Data Management) ===
+udm:
+  enabled: true
+
+# === UDR (Unified Data Repository) ===
+udr:
+  enabled: true
+
+# === AUSF (Authentication Server Function) ===
+ausf:
+  enabled: true
+
+# === NSSF (Network Slice Selection Function) ===
+nssf:
+  enabled: true
+  config:
+    nssaiList:
+      # eMBB slice
+      - sst: 1
+        sd: "010203"
+      # URLLC slice  
+      - sst: 2
+        sd: "112233"
+      # mMTC slice
+      - sst: 3
+        sd: "334455"
+
+# === PCF (Policy Control Function) ===
+pcf:
+  enabled: true
+
+# === MongoDB ===
+mongodb:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 5Gi
+
+# === WebUI ===
+webui:
+  enabled: true
+  service:
+    type: NodePort
+    port: 5000

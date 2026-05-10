@@ -1,0 +1,64 @@
+# mMTC (Massive Machine Type Communication) Network Slice
+# Sử dụng cho: IoT sensors, smart city, smart agriculture
+# Yêu cầu: Hỗ trợ nhiều thiết bị, bandwidth thấp, latency linh hoạt
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mmtc-slice-config
+  namespace: free5gc
+  labels:
+    app: free5gc
+    slice-type: mmtc
+    sst: "3"
+data:
+  slice-config.yaml: |
+    sliceType: mMTC
+    sst: 3
+    sd: "334455"
+    qos:
+      maxLatency: 100ms
+      minThroughput: 1Mbps
+      maxThroughput: 10Mbps
+      reliability: 99.0%
+    resources:
+      requiredNFs:
+        - name: UPF
+          cpu: 500m
+          memory: 512Mi
+          bandwidth: 10Mbps
+        - name: SMF
+          cpu: 500m
+          memory: 512Mi
+        - name: AMF
+          cpu: 500m
+          memory: 512Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mmtc-upf
+  namespace: free5gc
+  labels:
+    slice-type: mmtc
+    nf-type: upf
+  annotations:
+    scheduler.5g-smart/slice-type: "mMTC"
+    scheduler.5g-smart/priority: "1"
+    scheduler.5g-smart/max-latency: "100"
+    scheduler.5g-smart/min-bandwidth: "10"
+spec:
+  schedulerName: smart-5g-scheduler
+  containers:
+    - name: upf
+      image: free5gc/upf:v3.4.1
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "256Mi"
+        limits:
+          cpu: "500m"
+          memory: "512Mi"
+      ports:
+        - containerPort: 2152
+          protocol: UDP
+          name: gtpu

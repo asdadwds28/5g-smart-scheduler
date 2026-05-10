@@ -1,0 +1,31 @@
+# Build directories
+build/
+bin/
+lib/
+obj/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Compiled binaries
+pga_sequential
+pga_parallel
+benchmark
+test_fitness
+test_operators
+island_model_main
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+simulation/results/
